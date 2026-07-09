@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proof of Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="toastContainer" class="toast-container"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nav-brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+      Proof of Attendance
+    </div>
+    <div id="navLinks" class="nav-links"></div>
+  </div>
+</nav>
+
+<div class="container" style="padding-top:24px;padding-bottom:40px">
+
+<!-- ============ LOGIN PAGE ============ -->
+<div id="page-login" class="page auth-page hidden">
+  <div class="auth-card">
+    <div class="card">
+      <div class="auth-logo">
+        <h1>Welcome Back</h1>
+        <p>Sign in to manage your learning record</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" id="loginUsername" autocomplete="username" onkeydown="if(event.key==='Enter')App.login()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="loginPassword" autocomplete="current-password" onkeydown="if(event.key==='Enter')App.login()">
+      </div>
+      <button class="btn btn-primary" onclick="App.login()" style="width:100%;justify-content:center">Sign In</button>
+      <div class="auth-switch">No account? <a href="#" onclick="App.showView('register')">Create one</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REGISTER PAGE ============ -->
+<div id="page-register" class="page auth-page hidden">
+  <div class="auth-card">
+    <div class="card">
+      <div class="auth-logo">
+        <h1>Create Account</h1>
+        <p>Join as a mentor or mentee</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input class="form-input" type="text" id="regUsername" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Display Name</label>
+        <input class="form-input" type="text" id="regDisplayName" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">I am a...</label>
+        <select class="form-select" id="regRole">
+          <option value="mentor">Mentor (teacher / master)</option>
+          <option value="mentee">Mentee (apprentice / learner)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" id="regPassword" autocomplete="new-password" onkeydown="if(event.key==='Enter')App.register()">
+      </div>
+      <button class="btn btn-primary" onclick="App.register()" style="width:100%;justify-content:center">Create Account</button>
+      <div class="auth-switch">Already registered? <a href="#" onclick="App.showView('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD PAGE ============ -->
+<div id="page-dashboard" class="page hidden">
+  <div class="flex-between" style="margin-bottom:20px">
+    <div>
+      <h1 style="font-size:1.4rem">Dashboard</h1>
+      <p class="text-sm text-muted" id="dashGreeting"></p>
+    </div>
+    <button class="btn btn-primary" id="dashNewSession" onclick="App.showNewSessionModal()">+ New Session</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(108,92,231,0.1)">📜</div>
+      <div class="stat-value" id="statSessions">0</div>
+      <div class="stat-label">Confirmed Sessions</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(0,184,148,0.1)">⏱</div>
+      <div class="stat-value" id="statHours">0</div>
+      <div class="stat-label">Total Hours</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(253,203,110,0.2)">⏳</div>
+      <div class="stat-value" id="statPending">0</div>
+      <div class="stat-label">Pending Confirmation</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(108,92,231,0.05)">📊</div>
+      <div class="stat-value" id="statTotal">0</div>
+      <div class="stat-label">Total Sessions</div>
+    </div>
+  </div>
+
+  <div id="pendingAlert" class="card hidden" style="background:rgba(253,203,110,0.1);border-color:#fdcb6e;margin-bottom:16px;padding:14px 18px">
+    <div class="flex-center gap-2">
+      <span>⏳</span>
+      <span><strong id="pendingCount">0</strong> session(s) awaiting confirmation</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Recent Sessions</span>
+      <button class="btn btn-ghost btn-sm" onclick="App.showView('sessions')">View All</button>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Date</th><th>Topic</th><th>Mentor</th><th>Mentee</th><th>Duration</th><th>Status</th></tr></thead><tbody id="recentSessions"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SESSIONS PAGE ============ -->
+<div id="page-sessions" class="page hidden">
+  <div class="flex-between" style="margin-bottom:16px">
+    <h1 style="font-size:1.4rem">Sessions</h1>
+    <div class="flex gap-2">
+      <input class="form-input" style="width:220px;margin:0" type="search" id="sessionSearch" placeholder="Search sessions..." oninput="App.searchSessions()">
+      <button class="btn btn-primary btn-sm" onclick="App.showNewSessionModal()">+ New</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="App.switchTab('all', this)">All</div>
+    <div class="tab" onclick="App.switchTab('pending', this)">Pending</div>
+    <div class="tab" onclick="App.switchTab('confirmed', this)">Confirmed</div>
+  </div>
+
+  <div class="card" id="sessionsContainer">
+    <div class="empty-state"><p>Select a view</p></div>
+  </div>
+</div>
+
+<!-- ============ TRANSCRIPT PAGE ============ -->
+<div id="page-transcript" class="page hidden">
+  <div class="flex-between" style="margin-bottom:16px">
+    <div>
+      <h1 style="font-size:1.4rem">Transcript</h1>
+      <p class="text-sm text-muted">Your verifiable learning record</p>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="App.exportTranscript()">Export JSON</button>
+  </div>
+  <div class="card" id="transcriptContainer">
+    <div class="empty-state"><p>Loading transcript...</p></div>
+  </div>
+</div>
+
+<!-- ============ VERIFY PAGE ============ -->
+<div id="page-verify" class="page hidden">
+  <h1 style="font-size:1.4rem;margin-bottom:4px">Verification</h1>
+  <p class="text-sm text-muted" style="margin-bottom:20px">Verify cryptographic integrity of sessions and learning chains</p>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="session" onclick="App.switchVerifyTab('session')">Verify Session</div>
+    <div class="tab" data-tab="chain" onclick="App.switchVerifyTab('chain')">Verify Chain</div>
+  </div>
+
+  <div class="verify-tab" data-tab="session">
+    <div class="card">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Session ID</label>
+        <div class="flex gap-2">
+          <input class="form-input" type="number" id="verifySessionId" placeholder="Enter session ID" style="margin:0;flex:1" onkeydown="if(event.key==='Enter')App.verifySession()">
+          <button class="btn btn-primary" onclick="App.verifySession()">Verify</button>
+        </div>
+      </div>
+    </div>
+    <div id="verifySessionResult" class="mt-3 hidden"></div>
+  </div>
+
+  <div class="verify-tab hidden" data-tab="chain">
+    <div class="card">
+      <div class="flex gap-2" style="align-items:flex-end">
+        <div class="form-group" style="flex:1;margin:0">
+          <label class="form-label">Mentor ID</label>
+          <input class="form-input" type="number" id="verifyMentorId" placeholder="Mentor user ID" onkeydown="if(event.key==='Enter')App.verifyChain()">
+        </div>
+        <div class="form-group" style="flex:1;margin:0">
+          <label class="form-label">Mentee ID</label>
+          <input class="form-input" type="number" id="verifyMenteeId" placeholder="Mentee user ID" onkeydown="if(event.key==='Enter')App.verifyChain()">
+        </div>
+        <button class="btn btn-primary" onclick="App.verifyChain()" style="flex-shrink:0">Verify Chain</button>
+      </div>
+    </div>
+    <div id="verifyChainResult" class="mt-3 hidden"></div>
+  </div>
+</div>
+
+</div>
+
+<!-- ============ NEW SESSION MODAL ============ -->
+<div id="sessionModal" class="modal-overlay hidden" onclick="if(event.target===this)App.closeModal('sessionModal')">
+  <div class="modal">
+    <h2>Log New Session</h2>
+    <p class="sub">Record a completed learning session. It will be cryptographically signed and chained.</p>
+    <div class="form-group">
+      <label class="form-label">Mentee</label>
+      <select class="form-select" id="sessionMenteeId"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Topic / Skill</label>
+      <input class="form-input" type="text" id="sessionTopic" placeholder="e.g., Pattern drafting, Client management">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Duration (minutes)</label>
+      <input class="form-input" type="number" id="sessionDuration" placeholder="e.g., 120" min="1" max="1440">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input class="form-input" type="date" id="sessionDate">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea class="form-textarea" id="sessionNotes" rows="3" placeholder="What was covered, progress made..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="App.closeModal('sessionModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="App.createSession()">Record Session</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
